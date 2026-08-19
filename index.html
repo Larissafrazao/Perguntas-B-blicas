@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo Bíblico Clima de Copa</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #faff07;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        #gameContainer {
+            width: 1060px;
+            text-align: center;
+            background: #1d12f5;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+        }
+
+        #hud {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 22px;
+            font-weight: bold;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+
+        .score-val { color: #52bb48; }
+        .lives-val { color: #f56565; }
+
+        #game {
+            width: 1024px;
+            height: 500px;
+            border: 4px solid #1d12f5;
+            background: linear-gradient(to bottom, #52bb48, #51f3e0, #12f5d9);
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+
+        #question {
+            position: absolute;
+            top: 30px;
+            left: 0;
+            width: 100%;
+            font-size: 32px;
+            font-weight: bold;
+            color: #1d12f5;
+            text-align: center;
+            z-index: 5;
+            text-shadow: 3px 3px 6px rgb(255, 255, 255), 0 0 10px rgb(255, 255, 255);
+            padding: 0 40px;
+        }
+
+        #ground {
+            position: absolute;
+            bottom: 0;
+            width: 200%;
+            height: 60px;
+            background: repeating-linear-gradient(90deg, #faff07, #faff07 40px, #12f5d9 40px, #12f5d9 80px);
+            border-top: 4px solid #1d12f5;
+            animation: moveGround 4s linear infinite;
+        }
+
+        @keyframes moveGround {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        #player {
+            width: 120px;  
+            height: 140px; 
+            position: absolute;
+            left: 100px;
+            bottom: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: transparent;
+            background-image: url('menino.png'); 
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: bottom;
+            transition: filter 0.1s ease;
+            z-index: 2;
+        }
+
+        .obstacle {
+            width: 150px;
+            height: 65px;
+            background: rgba(0, 38, 255, 0.95);
+            border: 3px solid #a8b71f;
+            position: absolute;
+            bottom: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgb(255, 255, 255);
+            padding: 5px;
+            text-align: center;
+            z-index: 2;
+        }
+
+        #gameOver, #gameWin {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.566);
+            color: white;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        #gameOver h1 {
+            font-size: 38px;
+            color: #e50d0d;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 30px rgba(0, 42, 255, 0.6);
+
+        }
+
+        #gameWin h1 {
+            font-size: 48px;
+            color: #007700;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 15px rgba(0, 42, 255, 0.6);
+        }
+
+        #gameWin p {
+            font-size: 20px;
+            margin-bottom: 25px;
+            color: #1d12f5;
+        }
+
+        button {
+            padding: 15px 35px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            background: #12f5d9;
+            border: none;
+            color: #1d12f5;
+            border-radius: 8px;
+            transition: transform 0.1s, background 0.2s;
+            box-shadow: 0 4px 14px rgba(1, 22, 249, 0.4);
+        }
+
+        button:hover {
+            background: #faff07;
+            transform: scale(1.05);
+        }
+
+        #controlsInstructions {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #ffff;
+        }
+    </style>
+</head>
+<body>
+
+<div id="gameContainer">
+    <div id="hud">
+        <div>Pontos: <span id="score" class="score-val">0</span></div>
+        <div>Clima de Copa do Mundo <span id="score" class="score-val"></span></div>
+        <div>Vidas: <span id="lives" class="lives-val">3</span></div>
+    </div>
+
+    <div id="game">
+        <div id="question">Carregando pergunta...</div>
+
+        <div id="player"></div>
+        <div id="ground"></div>
+
+        <div id="gameOver">
+            <h1>Conhecimento bíblico insuficiente</h1>
+            <button onclick="restartGame()">Jogar Novamente</button>
+        </div>
+
+        <div id="gameWin">
+            <h1>Você Venceu!</h1>
+            <p>⚽🏆 Parabéns! Você conquistou a Taça do Conhecimento Bíblico!</p>
+            <button onclick="restartGame()">Jogar Novamente</button>
+        </div>
+    </div>
+
+    <div id="controlsInstructions">
+        Controles: <strong>Espaço</strong> ou <strong>Seta para Cima</strong> para pular e colher as respostas corretas.
+    </div>
+</div>
+
+<script>
+const questions = [
+    { question: "Quem construiu a arca?", correct: "Noé", wrong: ["Moisés", "Abraão"] },
+    { question: "Quantos mandamentos foram escritos nas tábuas?", correct: "10", wrong: ["5", "12"] },
+    { question: "Quem derrotou Golias?", correct: "Davi", wrong: ["Saul", "Samuel"] },
+    { question: "Quem abriu o Mar Vermelho?", correct: "Moisés", wrong: ["Pedro", "Elias"] },
+    { question: "Onde Jesus nasceu?", correct: "Belém", wrong: ["Jerusalém", "Nazaré"] },
+
+
+];
+
+const playerElement = document.getElementById("player");
+const gameElement = document.getElementById("game");
+const groundElement = document.getElementById("ground");
+const questionElement = document.getElementById("question");
+const scoreElement = document.getElementById("score");
+const livesElement = document.getElementById("lives");
+
+let score = 0;
+let lives = 3;
+let gameRunning = true;
+let currentQuestion;
+let obstacles = [];
+let availableQuestions = [...questions];
+
+let playerY = 60; 
+let velocityY = 0;
+const gravity = 0.6; 
+const jumpForce = 20;
+let isJumping = false;
+
+const gameSpeed = 5; 
+
+document.addEventListener("keydown", (e) => {
+    if (!gameRunning) return;
+    if (e.code === "Space" || e.code === "ArrowUp") {
+        if (!isJumping) {
+            velocityY = jumpForce;
+            isJumping = true;
+        }
+    }
+});
+function loadQuestion() {
+    obstacles.forEach(obs => obs.element.remove());
+    obstacles = [];
+
+    if (availableQuestions.length === 0) {
+        gameWin();
+        return;
+    }
+
+    const randomIndex = Math.floor(Math.random() * availableQuestions.length);
+    currentQuestion = availableQuestions[randomIndex];
+    
+    //a pergunta aparece na tela
+    questionElement.textContent = currentQuestion.question;
+
+    availableQuestions.splice(randomIndex, 1);
+
+    //O jogo espera 2 segundos antes de criar obstaculos
+    setTimeout(() => {
+        //Só gera obstaculos se o jogo ainda estiver rodando 
+        if (gameRunning) {
+            generateObstacles();
+        }
+    }, 2000); // o tempo 
+}
+
+function generateObstacles() {
+    const answers = [
+        { text: currentQuestion.correct, isCorrect: true },
+        { text: currentQuestion.wrong[0], isCorrect: false },
+        { text: currentQuestion.wrong[1], isCorrect: false }
+    ];
+    
+    answers.sort(() => Math.random() - 0.5);
+
+    answers.forEach((ans, index) => {
+        const obsDiv = document.createElement("div");
+        obsDiv.classList.add("obstacle");
+        obsDiv.textContent = ans.text;
+        
+        const startX = 1024 + (index * 450); 
+        obsDiv.style.left = startX + "px";
+        
+        gameElement.appendChild(obsDiv);
+
+        obstacles.push({
+            element: obsDiv,
+            x: startX,
+            isCorrect: ans.isCorrect,
+            checked: false
+        });
+    });
+}
+
+function updatePhysics() {
+    playerY += velocityY;
+    velocityY -= gravity;
+
+    if (playerY <= 60) {
+        playerY = 60;
+        velocityY = 0;
+        isJumping = false;
+    }
+
+    playerElement.style.bottom = playerY + "px";
+}
+
+function updateObstacles() {
+    let allPassed = true;
+
+    obstacles.forEach(obs => {
+        obs.x -= gameSpeed; 
+        obs.element.style.left = obs.x + "px";
+
+        if (checkCollision(obs) && !obs.checked) {
+            obs.checked = true; 
+            if (obs.isCorrect) {
+                score += 10;
+                flashPlayer("correct"); 
+                scoreElement.textContent = score;
+                loadQuestion();
+            } else {
+                loseLife();
+                if (gameRunning) loadQuestion();
+            }
+        }
+
+        if (obs.x > -150) {
+            allPassed = false; 
+        }
+    });
+    
+
+    if (allPassed && obstacles.length > 0) {
+        const correctAnswers = obstacles.filter(o => o.isCorrect);
+        if (correctAnswers.length > 0) {
+            loseLife(); 
+        }
+        if (gameRunning) loadQuestion();
+    }
+}
+
+function checkCollision(obs) {
+    const pRect = playerElement.getBoundingClientRect();
+    const oRect = obs.element.getBoundingClientRect();
+
+    return (
+        pRect.left + 10 < oRect.right &&
+        pRect.right - 10 > oRect.left &&
+        pRect.top + 10 < oRect.bottom &&
+        pRect.bottom - 10 > oRect.top
+    );
+}
+
+function flashPlayer(status) {
+    if (status === "correct") {
+        playerElement.style.filter = "brightness(1.5) sepia(1) hue-rotate(60deg) saturate(3)"; 
+    } else {
+        playerElement.style.filter = "brightness(0.6) sepia(1) hue-rotate(320deg) saturate(5)"; 
+    }
+    
+    setTimeout(() => {
+        playerElement.style.filter = "none";
+    }, 250);
+}
+
+function loseLife() {
+    lives--;
+    flashPlayer("wrong"); 
+    livesElement.textContent = lives;
+
+    if (lives <= 0) {
+        gameOver();
+    }
+}
+
+function gameOver() {
+    gameRunning = false;
+    document.getElementById("gameOver").style.display = "flex";
+    groundElement.style.animationPlayState = 'paused'; 
+}
+
+function gameWin() {
+    gameRunning = false;
+    document.getElementById("gameWin").style.display = "flex";
+    groundElement.style.animationPlayState = 'paused'; 
+}
+
+function restartGame() {
+    score = 0;
+    lives = 3;
+    playerY = 60;
+    scoreElement.textContent = score;
+    livesElement.textContent = lives;
+    
+    document.getElementById("gameOver").style.display = "none";
+    document.getElementById("gameWin").style.display = "none";
+    
+    groundElement.style.animationPlayState = 'running'; 
+    availableQuestions = [...questions];
+    
+    gameRunning = true;
+    loadQuestion();
+}
+
+function gameLoop() {
+    if (gameRunning) {
+        updatePhysics();
+        updateObstacles();
+    }
+    requestAnimationFrame(gameLoop);
+}
+
+loadQuestion();
+gameLoop();
+</script>
+
+</body>
+</html>
